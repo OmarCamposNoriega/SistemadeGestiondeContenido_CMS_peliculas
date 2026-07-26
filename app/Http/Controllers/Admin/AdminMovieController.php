@@ -68,4 +68,11 @@ class AdminMovieController extends Controller
 
         return redirect()->route('admin.dashboard')->with('success', 'Película eliminada');
     }
+
+    public function restore(Movie $movie)
+    {
+        $movie->restore();
+
+        return redirect()->route('admin.dashboard')->with('success', 'Película restaurada');
+    }
 }

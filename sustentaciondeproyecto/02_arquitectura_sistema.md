@@ -13,12 +13,12 @@
 | **Base de Datos** | SQLite | 3 | Almacenamiento relacional local |
 | **ORM** | Eloquent (Laravel) | — | Mapeo objeto-relacional |
 | **Auth Scaffolding** | Laravel Breeze | — | Login, Registro, Perfil |
-| **Frontend CSS** | Tailwind CSS | 4.x | Estilos utilitarios |
+| **Frontend CSS** | Tailwind CSS | 3.x | Estilos utilitarios |
 | **Motor de Vistas** | Blade (Laravel) | — | Plantillas del lado servidor |
 | **Compilador Frontend** | Vite | 6.x | Compilación de CSS/JS |
-| **Gestor de Paquetes JS** | pnpm | 11.x | Dependencias de Node |
+| **Gestor de Paquetes JS** | pnpm | — | Dependencias de Node |
 | **Gestor de Paquetes PHP** | Composer | 2.x | Dependencias de PHP |
-| **Entorno de Ejecución** | Docker | — | Contenedor efímero (sin instalación global) |
+| **Entorno de Ejecución** | Docker / Nativo | — | Soporte dual para ejecución |
 
 ---
 
@@ -30,7 +30,7 @@ graph TB
         Browser["Navegador Web"]
     end
 
-    subgraph "Servidor Laravel (Docker - php:8.2-cli)"
+    subgraph "Servidor Laravel (Docker o Nativo Windows)"
         Router["Router<br/>routes/web.php"]
 
         subgraph "Capa de Middleware"
@@ -41,7 +41,12 @@ graph TB
         subgraph "Controladores (Controller)"
             MC["MovieController<br/>index · show"]
             RC["ReviewController<br/>store"]
-            AMC["AdminMovieController<br/>index·create·store·edit·update·destroy"]
+            AMC["AdminMovieController<br/>index·create·store·edit·update·destroy·restore"]
+        end
+
+        subgraph "Form Requests"
+            MR["MovieRequest<br/>Validación CRUD películas"]
+            RR["ReviewRequest<br/>Validación de reseñas"]
         end
 
         subgraph "Modelos (Model / Eloquent ORM)"
@@ -51,9 +56,9 @@ graph TB
         end
 
         subgraph "Vistas (View / Blade Templates)"
-            V_HOME["movies/index.blade.php<br/>(Catálogo Público)"]
-            V_SHOW["movies/show.blade.php<br/>(Detalle + Reseñas)"]
-            V_ADMIN["admin/movies/*.blade.php<br/>(Panel Backoffice)"]
+            V_HOME["movies/index.blade.php<br/>(Hero + Catálogo con grid)"]
+            V_SHOW["movies/show.blade.php<br/>(Detalle + Estrellas SVG + Reseñas)"]
+            V_ADMIN["admin/movies/*.blade.php<br/>(Panel Backoffice + Restore)"]
         end
 
         Storage["Storage<br/>storage/app/public/movies/"]
@@ -90,11 +95,12 @@ catalogo-peliculas/
 │   │   │   ├── MovieController.php        # Portal público
 │   │   │   ├── ReviewController.php       # Reseñas de usuarios
 │   │   │   └── Admin/
-│   │   │       └── AdminMovieController.php  # Backoffice (CRUD)
+│   │   │       └── AdminMovieController.php  # Backoffice (CRUD + Restore)
 │   │   ├── Middleware/
 │   │   │   └── AdminMiddleware.php        # Protección del panel admin
 │   │   └── Requests/
-│   │       └── MovieRequest.php           # Validación de formularios
+│   │       ├── MovieRequest.php           # Validación de películas
+│   │       └── ReviewRequest.php          # Validación de reseñas
 │   └── Models/
 │       ├── User.php                       # Modelo usuario + isAdmin()
 │       ├── Movie.php                      # Modelo película + SoftDeletes
@@ -112,10 +118,10 @@ catalogo-peliculas/
 │       ├── layouts/
 │       │   └── navigation.blade.php       # Barra de navegación adaptable
 │       ├── movies/
-│       │   ├── index.blade.php            # Home / Catálogo público
-│       │   └── show.blade.php             # Detalle de película
+│       │   ├── index.blade.php            # Hero + Catálogo público (grid 3 cols)
+│       │   └── show.blade.php             # Detalle + Estrellas SVG + Reseñas
 │       └── admin/movies/
-│           ├── index.blade.php            # Dashboard admin
+│           ├── index.blade.php            # Dashboard con stats, tabla y restore
 │           ├── create.blade.php           # Formulario de creación
 │           ├── edit.blade.php             # Formulario de edición
 │           └── _form.blade.php            # Parcial de campos compartidos
@@ -130,10 +136,18 @@ catalogo-peliculas/
 ## Decisiones de Diseño
 
 ### ¿Por qué SQLite?
-SQLite no requiere un servidor de base de datos separado como MySQL o PostgreSQL. El archivo `database.sqlite` es autocontenido y fácilmente transportable(util en github y replicacion).
+SQLite no requiere un servidor de base de datos separado como MySQL o PostgreSQL. El archivo `database.sqlite` es autocontenido y fácilmente transportable (útil en GitHub y replicación).
 
-### ¿Por qué Docker en lugar de instalar PHP globalmente?
-Docker permite levantar un entorno PHP limpio y reproducible sin "contaminar" el sistema operativo del desarrollador. Cada ejecución es efímera (`--rm`).
+### ¿Por qué soporte dual (Docker y Nativo)?
+Se implementó un soporte dual para asegurar que la aplicación sea **flexible**.
+- **Docker** se usa para mantener un entorno limpio y portátil, permitiendo levantar el proyecto sin ensuciar el sistema con dependencias globales.
+- **Nativo (Windows)** permite aprovechar las instalaciones existentes de PHP y Composer del desarrollador, mejorando la velocidad y eliminando la barrera de entrada para quienes no están familiarizados con Docker.
 
 ### ¿Por qué Soft Deletes en Movies?
-El Soft Delete permite al administrador "eliminar" una película visualmente (desaparece del portal público) sin perder el registro histórico de reseñas y datos asociados.
+El Soft Delete permite al administrador "eliminar" una película visualmente (desaparece del portal público) sin perder el registro histórico de reseñas y datos asociados. El admin puede restaurar películas eliminadas directamente desde el panel con un botón "Restaurar".
+
+### ¿Por qué Form Requests?
+La validación se maneja mediante Form Requests dedicados (`MovieRequest`, `ReviewRequest`) en lugar de validación inline en los controladores. Esto mantiene la lógica de validación separada, es reutilizable y facilita las pruebas.
+
+### ¿Por qué estrellas SVG en lugar de texto?
+Las calificaciones se muestran con estrellas SVG (llenas/vacías) en lugar del carácter `★`. Esto garantiza consistencia visual entre navegadores y plataformas, y permite interactividad en el formulario de reseña donde el usuario selecciona su calificación haciendo clic en las estrellas.

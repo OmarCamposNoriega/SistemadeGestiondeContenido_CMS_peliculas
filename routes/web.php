@@ -30,6 +30,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/peliculas/{movie}/edit', [\App\Http\Controllers\Admin\AdminMovieController::class, 'edit'])->name('movies.edit');
     Route::put('/peliculas/{movie}', [\App\Http\Controllers\Admin\AdminMovieController::class, 'update'])->name('movies.update');
     Route::delete('/peliculas/{movie}', [\App\Http\Controllers\Admin\AdminMovieController::class, 'destroy'])->name('movies.destroy');
+    Route::patch('/peliculas/{movie}/restore', [\App\Http\Controllers\Admin\AdminMovieController::class, 'restore'])->name('movies.restore');
 });
 
 require __DIR__.'/auth.php';
