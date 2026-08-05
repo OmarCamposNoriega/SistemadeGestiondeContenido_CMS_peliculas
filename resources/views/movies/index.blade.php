@@ -48,9 +48,9 @@
                         class="group bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
                         @if($movie->image)
                             <img src="{{ asset('storage/' . $movie->image) }}" alt="{{ $movie->title }}"
-                                class="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-300">
+                                class="w-full aspect-[2/3] object-cover group-hover:scale-105 transition-transform duration-300">
                         @else
-                            <div class="w-full h-52 bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center">
+                            <div class="w-full aspect-[2/3] bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center">
                                 <svg class="w-12 h-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                                         d="M7 4V2a1 1 0 011-1h8a1 1 0 011 1v2m-9 0h10m-10 0H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2"/>

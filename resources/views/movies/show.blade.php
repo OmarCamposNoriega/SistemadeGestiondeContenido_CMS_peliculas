@@ -15,9 +15,9 @@
                 {{-- Imagen --}}
                 @if($movie->image)
                     <img src="{{ asset('storage/' . $movie->image) }}" alt="{{ $movie->title }}"
-                        class="w-full md:w-80 h-72 md:h-auto object-cover">
+                        class="w-full md:w-80 aspect-[2/3] object-cover">
                 @else
-                    <div class="w-full md:w-80 h-72 bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center">
+                    <div class="w-full md:w-80 aspect-[2/3] bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center">
                         <svg class="w-16 h-16 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                                 d="M7 4V2a1 1 0 011-1h8a1 1 0 011 1v2m-9 0h10m-10 0H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2"/>
@@ -138,8 +138,8 @@
                         <div class="mt-2 flex items-center gap-1" id="star-rating">
                             @for($i = 1; $i <= 5; $i++)
                                 <label class="cursor-pointer">
-                                    <input type="radio" name="rating" value="{{ $i }}" class="hidden peer" {{ old('rating') == $i ? 'checked' : '' }} required>
-                                    <svg class="w-8 h-8 text-gray-300 peer-checked:text-amber-400 hover:text-amber-400 transition-colors" viewBox="0 0 20 20" fill="currentColor">
+                                    <input type="radio" name="rating" value="{{ $i }}" class="hidden star-radio" {{ old('rating') == $i ? 'checked' : '' }} required>
+                                    <svg class="w-8 h-8 text-gray-300 transition-colors star-svg" viewBox="0 0 20 20" fill="currentColor">
                                         <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                                     </svg>
                                 </label>
@@ -183,4 +183,39 @@
             <p class="mt-1">TECSUP · CICLO-3</p>
         </div>
     </footer>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const labels = document.querySelectorAll('#star-rating label');
+            const inputs = document.querySelectorAll('.star-radio');
+            const svgs = document.querySelectorAll('.star-svg');
+
+            function updateStars(value) {
+                svgs.forEach((svg, index) => {
+                    if (index < value) {
+                        svg.classList.add('text-amber-400');
+                        svg.classList.remove('text-gray-300');
+                    } else {
+                        svg.classList.remove('text-amber-400');
+                        svg.classList.add('text-gray-300');
+                    }
+                });
+            }
+
+            labels.forEach((label, index) => {
+                label.addEventListener('mouseenter', () => updateStars(index + 1));
+                label.addEventListener('mouseleave', () => {
+                    const checkedInput = document.querySelector('.star-radio:checked');
+                    updateStars(checkedInput ? checkedInput.value : 0);
+                });
+            });
+            
+            inputs.forEach(input => {
+                input.addEventListener('change', () => updateStars(input.value));
+            });
+            
+            // Initial state (if there's an old value after validation error)
+            const checkedInput = document.querySelector('.star-radio:checked');
+            if (checkedInput) updateStars(checkedInput.value);
+        });
+    </script>
 </x-app-layout>
